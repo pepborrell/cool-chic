@@ -1,3 +1,48 @@
+# Cool-Chic Hypernetworks
+
+> **Paper:** [IEEE Xplore (Document 11460683)](https://ieeexplore.ieee.org/abstract/document/11460683)
+
+Research fork of [Orange-OpenSource/Cool-Chic](https://github.com/Orange-OpenSource/Cool-Chic) (v3.4) investigating **amortized and hypernetwork-modulated neural image compression**—predicting per-image decoder parameters and hierarchical latents in a single forward pass to replace or accelerate per-image overfitting.
+
+## What Was Built Here
+
+- **Non-overfitted Cool-Chic (`NOWholeNet`)**: Predicts multi-scale hierarchical latents via `LatentHyperNet` paired with shared decoder weights (`coolchic/no_coolchic_train.py`).
+- **Full & Delta Hypernetworks (`CoolchicWholeNet`, `DeltaWholeNet`, `SmallDeltaWholeNet`)**: ResNet-backed hypernetworks that predict per-image weights—or weight deltas on top of a pretrained non-overfitted decoder—for the ARM, synthesis, upsampling, and latent modules, with selective component switches and $\lambda$-conditioning (`coolchic/hypernet/hypernet.py`).
+- **Fast per-image fine-tuning**: Initializes per-image Cool-Chic optimization from hypernetwork predictions (`coolchic/hypernet/finetune.py`).
+- **Evaluation & experiment infrastructure**: Kodak BD-rate computation and rate-distortion plotting (`coolchic/eval/`), typed YAML/Pydantic experiment configs (`cfg/exps/`), SLURM launch scripts (`sbatch-files/`), and reproducible `uv` packaging (`pyproject.toml`, `uv.lock`).
+
+## Key Paths
+
+| Path | Description |
+| :--- | :--- |
+| `coolchic/hypernet/` | Hypernetwork architectures (`LatentHyperNet`, `ArmHyperNet`, `SynthesisHyperNet`, `UpsamplingHyperNet`), training loop, inference, and fine-tuning |
+| `coolchic/metalearning/` | OpenImages dataset and patch loading |
+| `coolchic/eval/` | Hypernetwork evaluation, BD-rate metrics, and RD plotting |
+| `cfg/exps/` | YAML experiment configs (non-overfitted, basic hypernet, delta hypernet, ablations) |
+| `notebooks/` & `results/` | Analysis notebooks and Kodak evaluation results |
+
+## Quickstart
+
+Dependencies are managed with [`uv`](https://docs.astral.sh/uv/) (Python 3.11, PyTorch 2.5):
+
+```bash
+# Train non-overfitted Cool-Chic baseline
+uv run python coolchic/no_coolchic_train.py --config <path/to/config.yaml>
+
+# Train full hypernetwork
+uv run python coolchic/hypernet_train.py --config <path/to/config.yaml>
+
+# Train delta hypernetwork (add --small for SmallDeltaWholeNet)
+uv run python coolchic/delta_hypernet_train.py --config <path/to/config.yaml>
+```
+
+> If compiling the C++ decoder fails with `clang++ not found`, set `export CC=gcc CXX=g++` before running `uv run`.
+
+---
+
+<details>
+<summary><strong>Upstream Cool-Chic 3.4 README (Orange OpenSource)</strong></summary>
+
 [![Contributors][contributors-shield]][contributors-url]
 [![Forks][forks-shield]][forks-url]
 [![Stargazers][stars-shield]][stars-url]
@@ -226,3 +271,5 @@ Special thanks go to Hyunjik Kim, Matthias Bauer, Lucas Theis, Jonathan Richard 
   <img src="docs/source/assets/logo_orange.png" alt="Cool-chic Logo" height="150"/>
 </picture>
 </div>
+
+</details>
